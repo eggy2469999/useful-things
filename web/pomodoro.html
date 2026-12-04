@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pomodoro</title>
+<style>
+:root{--bg:#fff;--fg:#111;--mut:#666;--ac:#2563eb}
+@media(prefers-color-scheme:dark){:root{--bg:#141414;--fg:#f0f0f0;--mut:#999;--ac:#60a5fa}}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif}
+main{text-align:center}
+#time{font-size:5rem;font-variant-numeric:tabular-nums;margin:.2em 0}
+#mode{color:var(--mut)}
+button{font:inherit;padding:.6em 1.2em;margin:.25em;border:1px solid var(--mut);border-radius:8px;background:none;color:var(--fg);cursor:pointer}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff}
+</style></head><body><main>
+<div id="mode">Focus</div><div id="time">25:00</div>
+<button class="p" id="go">Start</button><button id="reset">Reset</button><button id="swap">Switch mode</button>
+</main><script>
+const L={Focus:25*60,Break:5*60};let mode="Focus",left=L.Focus,timer=null;
+const $=id=>document.getElementById(id);
+function show(){const m=String(Math.floor(left/60)).padStart(2,"0"),s=String(left%60).padStart(2,"0");$("time").textContent=m+":"+s;$("mode").textContent=mode;document.title=m+":"+s+" - "+mode}
+function beep(){try{const c=new AudioContext(),o=c.createOscillator();o.connect(c.destination);o.start();o.stop(c.currentTime+.4)}catch(e){}}
+function stop(){clearInterval(timer);timer=null;$("go").textContent="Start"}
+function swap(){stop();mode=mode==="Focus"?"Break":"Focus";left=L[mode];show()}
+$("go").onclick=()=>{if(timer)return stop();$("go").textContent="Pause";timer=setInterval(()=>{left--;if(left<=0){beep();swap()}else show()},1000)};
+$("reset").onclick=()=>{stop();left=L[mode];show()};
+$("swap").onclick=swap;show();
+</script></body></html>
